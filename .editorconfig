@@ -1,0 +1,119 @@
+# PainPal Test Recorder - Editor Config
+# EditorConfig helps maintain consistent coding styles across different editors
+# https://editorconfig.org
+
+# Top-most EditorConfig file
+root = true
+
+# ============================================
+# Default Settings for All Files
+# ============================================
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# ============================================
+# TypeScript / JavaScript
+# ============================================
+[*.{ts,tsx,js,jsx}]
+indent_style = space
+indent_size = 2
+max_line_length = 100
+
+# ============================================
+# JSON
+# ============================================
+[*.json]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# CSS / SCSS
+# ============================================
+[*.{css,scss,sass,less}]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# HTML
+# ============================================
+[*.{html,htm}]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Markdown
+# ============================================
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+max_line_length = off
+
+# ============================================
+# YAML
+# ============================================
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Package Manager Files
+# ============================================
+[package.json]
+indent_style = space
+indent_size = 2
+
+[package-lock.json]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Configuration Files
+# ============================================
+[{.babelrc,.stylelintrc,.eslintrc,.prettierrc}]
+indent_style = space
+indent_size = 2
+
+[*.config.{js,ts}]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Webpack Configuration
+# ============================================
+[webpack.config.js]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# TypeScript Configuration
+# ============================================
+[tsconfig.json]
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Makefile (requires tabs)
+# ============================================
+[Makefile]
+indent_style = tab
+
+# ============================================
+# Shell Scripts
+# ============================================
+[*.sh]
+end_of_line = lf
+indent_style = space
+indent_size = 2
+
+# ============================================
+# Windows Scripts
+# ============================================
+[*.{bat,cmd,ps1}]
+end_of_line = crlf
+

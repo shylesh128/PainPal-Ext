@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Page - PainAI Test Recorder</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      .header h1 {
+        font-size: 42px;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 18px;
+        opacity: 0.9;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 24px;
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .card h2 {
+        color: #333;
+        margin-bottom: 16px;
+        font-size: 20px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 8px;
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: #555;
+        font-weight: 500;
+        font-size: 14px;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="tel"],
+      input[type="search"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: border-color 0.3s;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 80px;
+      }
+
+      button,
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-block;
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-secondary {
+        background: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background: #5a6268;
+      }
+
+      .btn-success {
+        background: #28a745;
+        color: white;
+      }
+
+      .btn-danger {
+        background: #dc3545;
+        color: white;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .checkbox-group input[type="checkbox"],
+      .checkbox-group input[type="radio"] {
+        width: auto;
+      }
+
+      .search-box {
+        display: flex;
+        gap: 8px;
+      }
+
+      .search-box input {
+        flex: 1;
+      }
+
+      .alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+        font-size: 14px;
+      }
+
+      .alert-info {
+        background: #cfe2ff;
+        color: #084298;
+        border: 1px solid #b6d4fe;
+      }
+
+      .navbar {
+        background: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar-brand {
+        font-size: 20px;
+        font-weight: 700;
+        color: #667eea;
+      }
+
+      .navbar-menu {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .navbar-menu a {
+        color: #555;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      .navbar-menu a:hover {
+        color: #667eea;
+      }
+
+      .product-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+
+      .product-card h3 {
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      .product-card p {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+
+      .product-card .price {
+        font-size: 20px;
+        font-weight: 700;
+        color: #667eea;
+        margin-bottom: 12px;
+      }
+
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+      }
+
+      .table th,
+      .table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #e0e0e0;
+      }
+
+      .table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .table tr:hover {
+        background: #f8f9fa;
+      }
+
+      .table button {
+        padding: 6px 12px;
+        font-size: 12px;
+        margin-right: 4px;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .badge-success {
+        background: #d4edda;
+        color: #155724;
+      }
+
+      .badge-warning {
+        background: #fff3cd;
+        color: #856404;
+      }
+
+      .modal-trigger {
+        cursor: pointer;
+        color: #667eea;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>🎬 Test Recorder Demo Page</h1>
+        <p>Use this page to test the PainAI Test Recorder extension</p>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="navbar">
+        <div class="navbar-brand">DemoApp</div>
+        <div class="navbar-menu">
+          <a href="#home">Home</a>
+          <a href="#products">Products</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+
+      <div class="grid">
+        <!-- Login Form -->
+        <div class="card">
+          <h2>🔐 Login Form</h2>
+          <form id="login-form">
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input
+                type="email"
+                id="login-email"
+                name="email"
+                placeholder="Enter your email"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input
+                type="password"
+                id="login-password"
+                name="password"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+            <div class="checkbox-group">
+              <input type="checkbox" id="remember-me" name="remember" />
+              <label for="remember-me">Remember me</label>
+            </div>
+            <div class="btn-group">
+              <button type="submit" class="btn-primary">Sign In</button>
+              <button type="button" class="btn-secondary">
+                Forgot Password?
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div class="card">
+          <h2>📝 Sign Up Form</h2>
+          <form id="signup-form">
+            <div class="form-group">
+              <label for="signup-firstname">First Name</label>
+              <input
+                type="text"
+                id="signup-firstname"
+                name="firstname"
+                placeholder="John"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-lastname">Last Name</label>
+              <input
+                type="text"
+                id="signup-lastname"
+                name="lastname"
+                placeholder="Doe"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-email">Email</label>
+              <input
+                type="email"
+                id="signup-email"
+                name="email"
+                placeholder="john@example.com"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-password">Password</label>
+              <input
+                type="password"
+                id="signup-password"
+                name="password"
+                placeholder="Min 8 characters"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="signup-confirm-password">Confirm Password</label>
+              <input
+                type="password"
+                id="signup-confirm-password"
+                name="confirm-password"
+                placeholder="Re-enter password"
+                required
+              />
+            </div>
+            <button type="submit" class="btn-primary">Create Account</button>
+          </form>
+        </div>
+
+        <!-- Search Form -->
+        <div class="card">
+          <h2>🔍 Search</h2>
+          <div class="alert alert-info">
+            Try searching for products, users, or anything else!
+          </div>
+          <form id="search-form">
+            <div class="form-group">
+              <label for="search-query">Search</label>
+              <div class="search-box">
+                <input
+                  type="search"
+                  id="search-query"
+                  name="q"
+                  placeholder="Search for products..."
+                />
+                <button type="submit" class="btn-primary">Search</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="search-category">Category</label>
+              <select id="search-category" name="category">
+                <option value="">All Categories</option>
+                <option value="electronics">Electronics</option>
+                <option value="clothing">Clothing</option>
+                <option value="books">Books</option>
+                <option value="home">Home & Garden</option>
+              </select>
+            </div>
+          </form>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="card">
+          <h2>📧 Contact Form</h2>
+          <form id="contact-form">
+            <div class="form-group">
+              <label for="contact-name">Your Name</label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                placeholder="Enter your name"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-email">Email</label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                placeholder="your@email.com"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-phone">Phone (Optional)</label>
+              <input
+                type="tel"
+                id="contact-phone"
+                name="phone"
+                placeholder="+1 (555) 123-4567"
+              />
+            </div>
+            <div class="form-group">
+              <label for="contact-subject">Subject</label>
+              <select id="contact-subject" name="subject">
+                <option value="general">General Inquiry</option>
+                <option value="support">Technical Support</option>
+                <option value="sales">Sales</option>
+                <option value="feedback">Feedback</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contact-message">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                placeholder="Type your message here..."
+                required
+              ></textarea>
+            </div>
+            <div class="btn-group">
+              <button type="submit" class="btn-primary">Send Message</button>
+              <button type="reset" class="btn-secondary">Clear Form</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- User Preferences -->
+        <div class="card">
+          <h2>⚙️ User Preferences</h2>
+          <form id="preferences-form">
+            <div class="form-group">
+              <label>Notifications</label>
+              <div class="checkbox-group">
+                <input
+                  type="checkbox"
+                  id="email-notifications"
+                  name="email-notif"
+                  checked
+                />
+                <label for="email-notifications">Email notifications</label>
+              </div>
+              <div class="checkbox-group">
+                <input
+                  type="checkbox"
+                  id="sms-notifications"
+                  name="sms-notif"
+                />
+                <label for="sms-notifications">SMS notifications</label>
+              </div>
+              <div class="checkbox-group">
+                <input
+                  type="checkbox"
+                  id="push-notifications"
+                  name="push-notif"
+                  checked
+                />
+                <label for="push-notifications">Push notifications</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Theme</label>
+              <div class="checkbox-group">
+                <input
+                  type="radio"
+                  id="theme-light"
+                  name="theme"
+                  value="light"
+                  checked
+                />
+                <label for="theme-light">Light</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="radio" id="theme-dark" name="theme" value="dark" />
+                <label for="theme-dark">Dark</label>
+              </div>
+              <div class="checkbox-group">
+                <input type="radio" id="theme-auto" name="theme" value="auto" />
+                <label for="theme-auto">Auto</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="language">Language</label>
+              <select id="language" name="language">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </select>
+            </div>
+            <div class="btn-group">
+              <button type="submit" class="btn-primary">
+                Save Preferences
+              </button>
+              <button type="button" class="btn-secondary">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card">
+          <h2>🎯 Action Buttons</h2>
+          <div class="btn-group">
+            <button class="btn-primary">Create New</button>
+            <button class="btn-success">Save</button>
+            <button class="btn-danger">Delete</button>
+            <button class="btn-secondary">Cancel</button>
+          </div>
+          <hr style="margin: 20px 0" />
+          <div class="btn-group">
+            <button class="btn-primary">Next</button>
+            <button class="btn-secondary">Previous</button>
+            <button class="btn-secondary">Back</button>
+            <button class="btn-primary">Continue</button>
+          </div>
+          <hr style="margin: 20px 0" />
+          <div class="btn-group">
+            <button class="btn-primary">Add to Cart</button>
+            <button class="btn-success">Checkout</button>
+            <button class="btn-secondary">View Cart</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Cards -->
+      <div class="card">
+        <h2>🛍️ Product Catalog</h2>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+          "
+        >
+          <div class="product-card">
+            <h3>Wireless Headphones</h3>
+            <p>Premium noise-canceling headphones with 30-hour battery life.</p>
+            <div class="price">$199.99</div>
+            <div class="btn-group">
+              <button class="btn-primary">Add to Cart</button>
+              <button class="btn-secondary">Details</button>
+            </div>
+          </div>
+          <div class="product-card">
+            <h3>Smart Watch</h3>
+            <p>
+              Fitness tracking, heart rate monitor, and smartphone
+              notifications.
+            </p>
+            <div class="price">$299.99</div>
+            <div class="btn-group">
+              <button class="btn-primary">Add to Cart</button>
+              <button class="btn-secondary">Details</button>
+            </div>
+          </div>
+          <div class="product-card">
+            <h3>USB-C Hub</h3>
+            <p>7-in-1 hub with HDMI, USB 3.0, SD card reader, and more.</p>
+            <div class="price">$49.99</div>
+            <div class="btn-group">
+              <button class="btn-primary">Add to Cart</button>
+              <button class="btn-secondary">Details</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Table -->
+      <div class="card">
+        <h2>📊 User Management Table</h2>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>John Doe</td>
+              <td>john@example.com</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td>
+                <button class="btn-primary">Edit</button>
+                <button class="btn-danger">Delete</button>
+              </td>
+            </tr>
+            <tr>
+              <td>Jane Smith</td>
+              <td>jane@example.com</td>
+              <td><span class="badge badge-success">Active</span></td>
+              <td>
+                <button class="btn-primary">Edit</button>
+                <button class="btn-danger">Delete</button>
+              </td>
+            </tr>
+            <tr>
+              <td>Bob Johnson</td>
+              <td>bob@example.com</td>
+              <td><span class="badge badge-warning">Pending</span></td>
+              <td>
+                <button class="btn-primary">Edit</button>
+                <button class="btn-danger">Delete</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // Form submission handlers (prevent actual submission)
+      document.querySelectorAll("form").forEach((form) => {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          alert(`Form "${form.id}" submitted! (prevented for testing)`);
+        });
+      });
+
+      // Button click handlers
+      document
+        .querySelectorAll('button:not([type="submit"])')
+        .forEach((button) => {
+          if (!button.closest("form")) {
+            button.addEventListener("click", () => {
+              alert(`Button "${button.textContent}" clicked!`);
+            });
+          }
+        });
+
+      console.log(
+        "🎬 Test page loaded! Start recording to test the extension."
+      );
+    </script>
+  </body>
+</html>

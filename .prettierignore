@@ -1,0 +1,45 @@
+# PainPal Test Recorder - Prettier Ignore
+# Files that should not be formatted by Prettier
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.min.js
+*.min.css
+
+# Package manager files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Documentation build
+docs/.vuepress/dist/
+
+# Generated files
+*.map
+coverage/
+
+# Chrome extension specific
+*.crx
+*.pem
+*.zip
+

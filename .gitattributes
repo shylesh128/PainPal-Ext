@@ -1,0 +1,109 @@
+# PainPal Test Recorder - Git Attributes
+# Ensures consistent line endings across different operating systems
+
+# ============================================
+# Auto detect text files and normalize line endings
+# ============================================
+* text=auto
+
+# ============================================
+# Source Code
+# ============================================
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.xml text eol=lf
+*.svg text eol=lf
+
+# ============================================
+# Configuration Files
+# ============================================
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.ini text eol=lf
+*.conf text eol=lf
+*.config text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+.eslintrc text eol=lf
+.prettierrc text eol=lf
+
+# ============================================
+# Documentation
+# ============================================
+*.md text eol=lf
+*.txt text eol=lf
+*.adoc text eol=lf
+LICENSE text eol=lf
+README text eol=lf
+
+# ============================================
+# Scripts
+# ============================================
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.fish text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# ============================================
+# Package Manager Files
+# ============================================
+package.json text eol=lf
+package-lock.json text eol=lf
+yarn.lock text eol=lf
+pnpm-lock.yaml text eol=lf
+
+# ============================================
+# Binary Files (ensure they're not modified)
+# ============================================
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.otf binary
+*.zip binary
+*.crx binary
+*.pem binary
+
+# ============================================
+# Archives
+# ============================================
+*.gz binary
+*.tar binary
+*.7z binary
+*.rar binary
+
+# ============================================
+# Media
+# ============================================
+*.mp3 binary
+*.mp4 binary
+*.mov binary
+*.avi binary
+*.webm binary
+
+# ============================================
+# Diffs - treat as generated files
+# ============================================
+*.map linguist-generated=true
+*.js.map linguist-generated=true
+*.css.map linguist-generated=true
+

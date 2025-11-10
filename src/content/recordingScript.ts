@@ -1,0 +1,287 @@
+import { TestStep, ChromeMessage, StoredTestSession } from "../types";
+import { ElementHighlighter } from "./ui/ElementHighlighter";
+import { RecordingIndicator } from "./ui/RecordingIndicator";
+import { RecordingPanel } from "./ui/RecordingPanel";
+import { EventCapture } from "./capture/EventCapture";
+import { StepFactory } from "./capture/StepFactory";
+import { ContextDetector } from "../utils/contextDetector";
+import { SessionPlayer } from "./playback/SessionPlayer";
+
+class RecordingManager {
+  private isRecording = false;
+  private highlighter: ElementHighlighter;
+  private indicator: RecordingIndicator;
+  private panel: RecordingPanel;
+  private eventCapture: EventCapture;
+  private stepFactory: StepFactory;
+  private contextDetector: ContextDetector;
+  private sessionPlayer: SessionPlayer;
+  private currentUrl: string = window.location.href;
+  private navigationHandler: (() => void) | null = null;
+
+  constructor() {
+    this.highlighter = new ElementHighlighter();
+    this.indicator = new RecordingIndicator();
+    this.panel = new RecordingPanel();
+    this.stepFactory = new StepFactory();
+    this.contextDetector = new ContextDetector();
+    this.sessionPlayer = new SessionPlayer();
+    this.eventCapture = new EventCapture(this.handleStepRecorded);
+    this.setupMessageListener();
+    this.setupKeyboardShortcuts();
+  }
+
+  private setupKeyboardShortcuts() {
+    document.addEventListener("keydown", this.handleKeyPress);
+  }
+
+  private setupMessageListener() {
+    chrome.runtime.onMessage.addListener(
+      (message: any, sender, sendResponse) => {
+        switch (message.type) {
+          case "START_RECORDING":
+            this.startRecording();
+            sendResponse({ success: true, isRecording: true });
+            break;
+          case "STOP_RECORDING":
+            this.stopRecording();
+            sendResponse({ success: true, isRecording: false });
+            break;
+          case "RECORDING_STATUS":
+            sendResponse({ isRecording: this.isRecording });
+            break;
+          case "PLAY_SESSION":
+            this.sessionPlayer.play(message.payload as StoredTestSession);
+            sendResponse({ success: true });
+            break;
+          case "PING":
+            sendResponse({ status: "alive" });
+            break;
+        }
+        return true;
+      }
+    );
+  }
+
+  public startRecording() {
+    if (this.isRecording) return;
+
+    this.isRecording = true;
+    this.eventCapture.start(this.highlighter);
+    this.indicator.show();
+    this.panel.show();
+
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("🎬 RECORDING STARTED");
+    console.log("📍 Current URL:", window.location.href);
+    console.log("⏰ Timestamp:", new Date().toISOString());
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+
+    // Track navigation events
+    this.setupNavigationTracking();
+  }
+
+  public async stopRecording() {
+    if (!this.isRecording) return;
+
+    this.isRecording = false;
+    this.eventCapture.stop();
+    this.highlighter.hide();
+    this.indicator.hide();
+    this.panel.hide();
+
+    // Remove navigation tracking
+    this.cleanupNavigationTracking();
+
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    console.log("⏹️ RECORDING STOPPED");
+    console.log("⏰ Timestamp:", new Date().toISOString());
+
+    // Log all captured steps from storage
+    try {
+      const result = await chrome.storage.local.get("testSteps");
+      const allSteps = result.testSteps || [];
+
+      console.log(`📊 Total steps captured: ${allSteps.length}`);
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("📝 ALL CAPTURED STEPS:");
+      console.table(
+        allSteps.map((step: TestStep, index: number) => ({
+          "#": index + 1,
+          ID: step.id,
+          Type: step.eventType,
+          Context: step.context || step.tagName,
+          Selector: step.selector,
+          Value: step.value?.substring(0, 30) || "",
+          URL: step.url?.substring(0, 50) || "",
+        }))
+      );
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      console.log("🔍 FULL STEP DETAILS (expand to see):");
+      console.log(JSON.stringify(allSteps, null, 2));
+      console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+    } catch (error) {
+      console.error("❌ Error reading steps from storage:", error);
+    }
+
+    console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+  }
+
+  private handleKeyPress = async (event: KeyboardEvent) => {
+    if (event.key === "Escape" && this.isRecording) {
+      await this.stopRecording();
+
+      // Notify popup that recording stopped via keyboard
+      chrome.runtime.sendMessage({
+        type: "RECORDING_STATUS",
+        isRecording: false,
+      } as ChromeMessage);
+
+      // Show toast notification
+      this.showToast("Recording stopped (ESC) - Check console for details");
+    }
+  };
+
+  private showToast(message: string) {
+    const toast = document.createElement("div");
+    toast.style.cssText = `
+      position: fixed;
+      top: 60px;
+      right: 10px;
+      background: #333;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      z-index: 9999999;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      animation: slideIn 0.3s ease-out;
+    `;
+    toast.textContent = message;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+    document.body.appendChild(toast);
+
+    setTimeout(() => {
+      toast.style.animation = "slideIn 0.3s ease-out reverse";
+      setTimeout(() => toast.remove(), 300);
+    }, 2000);
+  }
+
+  private setupNavigationTracking() {
+    this.currentUrl = window.location.href;
+
+    // Track URL changes (for SPAs and navigation)
+    this.navigationHandler = () => {
+      const newUrl = window.location.href;
+      if (newUrl !== this.currentUrl) {
+        console.log("🌐 Navigation detected:", {
+          from: this.currentUrl,
+          to: newUrl,
+        });
+
+        // Create a navigation step
+        const navigationStep: TestStep = {
+          id: `step-${Date.now()}-${Math.random().toString(36).substring(7)}`,
+          eventType: "navigation",
+          selector: "window",
+          timestamp: Date.now(),
+          url: newUrl,
+          value: newUrl,
+          context: `Navigate to: ${newUrl}`,
+        };
+
+        this.panel.addStep(navigationStep, `Navigate to: ${newUrl}`);
+
+        chrome.runtime
+          .sendMessage({
+            type: "TEST_STEP",
+            payload: navigationStep,
+          } as ChromeMessage)
+          .catch(() => {
+            console.log("Navigation step recorded:", newUrl);
+          });
+
+        this.currentUrl = newUrl;
+      }
+    };
+
+    // Listen for navigation events
+    window.addEventListener("popstate", this.navigationHandler);
+
+    // Intercept pushState and replaceState for SPA navigation
+    const originalPushState = history.pushState;
+    const originalReplaceState = history.replaceState;
+
+    history.pushState = (...args) => {
+      originalPushState.apply(history, args);
+      this.navigationHandler?.();
+    };
+
+    history.replaceState = (...args) => {
+      originalReplaceState.apply(history, args);
+      this.navigationHandler?.();
+    };
+  }
+
+  private cleanupNavigationTracking() {
+    if (this.navigationHandler) {
+      window.removeEventListener("popstate", this.navigationHandler);
+      this.navigationHandler = null;
+    }
+  }
+
+  private handleStepRecorded = (
+    element: Element,
+    eventType: TestStep["eventType"],
+    value?: string
+  ) => {
+    const step = this.stepFactory.create(element, eventType, value);
+    const context = this.contextDetector.detectContext(element);
+    const contextDescription =
+      this.contextDetector.getShortDescription(context);
+
+    const enrichedStep = { ...step, context: contextDescription };
+
+    console.log("✅ Step recorded and enriched:", {
+      stepId: enrichedStep.id,
+      eventType: enrichedStep.eventType,
+      context: contextDescription,
+      selector: enrichedStep.selector,
+      value: enrichedStep.value?.substring(0, 50),
+      url: enrichedStep.url,
+      timestamp: enrichedStep.timestamp,
+    });
+
+    // Add to live panel
+    this.panel.addStep(enrichedStep, contextDescription);
+
+    // Send to popup/background
+    // Note: chrome.runtime.sendMessage broadcasts to ALL listeners
+    // (background script, popup, etc.) - no need for manual forwarding
+    chrome.runtime
+      .sendMessage({
+        type: "TEST_STEP",
+        payload: enrichedStep,
+      } as ChromeMessage)
+      .then(() => {
+        console.log("📤 Step message sent successfully");
+      })
+      .catch((error) => {
+        // Message may fail if no receivers, that's okay
+        console.log("📤 Step message failed (no receivers?):", error.message);
+      });
+
+    this.highlighter.flash();
+  };
+}
+
+new RecordingManager();
