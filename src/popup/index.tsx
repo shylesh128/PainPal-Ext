@@ -1,13 +1,13 @@
-import React, { useState } from "react";
-import ReactDOM from "react-dom/client";
-import "./styles.css";
-import { TestRecorder } from "../components/TestRecorder";
-import { SessionManager } from "../components/SessionManager";
+import React, { useState } from 'react';
+import ReactDOM from 'react-dom/client';
+import './styles.css';
+import { TestRecorder } from '../components/TestRecorder';
+import { SessionManager } from '../components/SessionManager';
 
-type SidebarTab = "recorder" | "sessions";
+type SidebarTab = 'recorder' | 'sessions';
 
 const Popup: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<SidebarTab>("recorder");
+  const [activeTab, setActiveTab] = useState<SidebarTab>('recorder');
 
   const renderSidebar = () => (
     <div className="sidebar">
@@ -15,18 +15,18 @@ const Popup: React.FC = () => {
         <h1>🎬 PainAI</h1>
         <p>Test Recorder</p>
       </div>
-      
+
       <div className="sidebar-tabs">
         <button
-          className={activeTab === "recorder" ? "active" : ""}
-          onClick={() => setActiveTab("recorder")}
+          className={activeTab === 'recorder' ? 'active' : ''}
+          onClick={() => setActiveTab('recorder')}
         >
           <span className="tab-icon">🎬</span>
           <span className="tab-label">Recorder</span>
         </button>
         <button
-          className={activeTab === "sessions" ? "active" : ""}
-          onClick={() => setActiveTab("sessions")}
+          className={activeTab === 'sessions' ? 'active' : ''}
+          onClick={() => setActiveTab('sessions')}
         >
           <span className="tab-icon">📚</span>
           <span className="tab-label">Sessions</span>
@@ -43,15 +43,13 @@ const Popup: React.FC = () => {
     <div className="popup-container">
       {renderSidebar()}
       <div className="content">
-        {activeTab === "recorder" && <TestRecorder />}
-        {activeTab === "sessions" && <SessionManager />}
+        {activeTab === 'recorder' && <TestRecorder />}
+        {activeTab === 'sessions' && <SessionManager />}
       </div>
     </div>
   );
 };
 
 // Mount the React app
-const root = ReactDOM.createRoot(
-  document.getElementById("root") as HTMLElement
-);
+const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
 root.render(<Popup />);
