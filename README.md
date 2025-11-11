@@ -30,6 +30,7 @@ A powerful Chrome extension for recording user interactions and generating autom
 - ✅ **Automated Playback** - Replay recorded sessions to automate testing
 - ✅ **Comprehensive Logging** - Full visibility into every action
 - ✅ **Duplicate Prevention** - Smart detection prevents duplicate steps
+- 🌑 **Shadow DOM Support** - Full support for Web Components and nested shadow roots
 
 ### Technical Features
 - 🎯 **Robust Selectors** - CSS selectors with XPath fallback
@@ -37,6 +38,7 @@ A powerful Chrome extension for recording user interactions and generating autom
 - 📊 **IndexedDB Storage** - Persistent session storage
 - ⌨️ **Keyboard Shortcuts** - ESC to stop, Ctrl+Shift+R to toggle
 - 🎨 **Visual Feedback** - Element highlighting and recording indicators
+- 🌑 **Shadow DOM Traversal** - Automatic detection and path generation through shadow boundaries
 
 ---
 
@@ -74,6 +76,17 @@ A powerful Chrome extension for recording user interactions and generating autom
 4. **Press ESC** or click "Stop Recording"
 5. **Enter a session name** and click "Save Session"
 6. **Done!** Your test flow is saved
+
+### Testing with Shadow DOM
+
+The extension fully supports Web Components and Shadow DOM:
+
+1. **Open** `test-page.html` (included in repo) to test Shadow DOM capture
+2. **Start recording** and interact with the Shadow DOM test sections
+3. **See detailed logs** showing `inShadowDOM: true` for shadow elements
+4. **Playback works** automatically with nested shadow roots (up to 3+ levels deep)
+
+📚 **See [SHADOW_DOM_GUIDE.md](./SHADOW_DOM_GUIDE.md)** for complete documentation
 
 ---
 

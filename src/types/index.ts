@@ -7,6 +7,11 @@ export type EventType =
   | "hover"
   | "navigation";
 
+export interface ShadowPath {
+  shadowHosts: string[];
+  finalSelector: string;
+}
+
 export interface TestStep {
   id: string;
   selector: string;
@@ -20,6 +25,7 @@ export interface TestStep {
   attributes?: Record<string, string>;
   context?: string;
   url?: string; // For navigation steps
+  shadowPath?: ShadowPath; // For elements inside Shadow DOM
 }
 
 // Message Types

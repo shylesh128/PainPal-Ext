@@ -12,8 +12,8 @@
       }
 
       body {
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-          "Helvetica Neue", Arial, sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+          sans-serif;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         min-height: 100vh;
         padding: 40px 20px;
@@ -74,11 +74,11 @@
         font-size: 14px;
       }
 
-      input[type="text"],
-      input[type="email"],
-      input[type="password"],
-      input[type="tel"],
-      input[type="search"],
+      input[type='text'],
+      input[type='email'],
+      input[type='password'],
+      input[type='tel'],
+      input[type='search'],
       textarea,
       select {
         width: 100%;
@@ -157,8 +157,8 @@
         margin-bottom: 12px;
       }
 
-      .checkbox-group input[type="checkbox"],
-      .checkbox-group input[type="radio"] {
+      .checkbox-group input[type='checkbox'],
+      .checkbox-group input[type='radio'] {
         width: auto;
       }
 
@@ -347,9 +347,7 @@
             </div>
             <div class="btn-group">
               <button type="submit" class="btn-primary">Sign In</button>
-              <button type="button" class="btn-secondary">
-                Forgot Password?
-              </button>
+              <button type="button" class="btn-secondary">Forgot Password?</button>
             </div>
           </form>
         </div>
@@ -370,13 +368,7 @@
             </div>
             <div class="form-group">
               <label for="signup-lastname">Last Name</label>
-              <input
-                type="text"
-                id="signup-lastname"
-                name="lastname"
-                placeholder="Doe"
-                required
-              />
+              <input type="text" id="signup-lastname" name="lastname" placeholder="Doe" required />
             </div>
             <div class="form-group">
               <label for="signup-email">Email</label>
@@ -415,9 +407,7 @@
         <!-- Search Form -->
         <div class="card">
           <h2>🔍 Search</h2>
-          <div class="alert alert-info">
-            Try searching for products, users, or anything else!
-          </div>
+          <div class="alert alert-info">Try searching for products, users, or anything else!</div>
           <form id="search-form">
             <div class="form-group">
               <label for="search-query">Search</label>
@@ -470,12 +460,7 @@
             </div>
             <div class="form-group">
               <label for="contact-phone">Phone (Optional)</label>
-              <input
-                type="tel"
-                id="contact-phone"
-                name="phone"
-                placeholder="+1 (555) 123-4567"
-              />
+              <input type="tel" id="contact-phone" name="phone" placeholder="+1 (555) 123-4567" />
             </div>
             <div class="form-group">
               <label for="contact-subject">Subject</label>
@@ -509,42 +494,22 @@
             <div class="form-group">
               <label>Notifications</label>
               <div class="checkbox-group">
-                <input
-                  type="checkbox"
-                  id="email-notifications"
-                  name="email-notif"
-                  checked
-                />
+                <input type="checkbox" id="email-notifications" name="email-notif" checked />
                 <label for="email-notifications">Email notifications</label>
               </div>
               <div class="checkbox-group">
-                <input
-                  type="checkbox"
-                  id="sms-notifications"
-                  name="sms-notif"
-                />
+                <input type="checkbox" id="sms-notifications" name="sms-notif" />
                 <label for="sms-notifications">SMS notifications</label>
               </div>
               <div class="checkbox-group">
-                <input
-                  type="checkbox"
-                  id="push-notifications"
-                  name="push-notif"
-                  checked
-                />
+                <input type="checkbox" id="push-notifications" name="push-notif" checked />
                 <label for="push-notifications">Push notifications</label>
               </div>
             </div>
             <div class="form-group">
               <label>Theme</label>
               <div class="checkbox-group">
-                <input
-                  type="radio"
-                  id="theme-light"
-                  name="theme"
-                  value="light"
-                  checked
-                />
+                <input type="radio" id="theme-light" name="theme" value="light" checked />
                 <label for="theme-light">Light</label>
               </div>
               <div class="checkbox-group">
@@ -566,9 +531,7 @@
               </select>
             </div>
             <div class="btn-group">
-              <button type="submit" class="btn-primary">
-                Save Preferences
-              </button>
+              <button type="submit" class="btn-primary">Save Preferences</button>
               <button type="button" class="btn-secondary">Cancel</button>
             </div>
           </form>
@@ -620,10 +583,7 @@
           </div>
           <div class="product-card">
             <h3>Smart Watch</h3>
-            <p>
-              Fitness tracking, heart rate monitor, and smartphone
-              notifications.
-            </p>
+            <p>Fitness tracking, heart rate monitor, and smartphone notifications.</p>
             <div class="price">$299.99</div>
             <div class="btn-group">
               <button class="btn-primary">Add to Cart</button>
@@ -685,31 +645,283 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Shadow DOM Examples -->
+      <div class="card">
+        <h2>🌑 Shadow DOM Testing</h2>
+        <div class="alert alert-info">
+          These components use Shadow DOM. Test your recorder's ability to capture elements within
+          shadow roots!
+        </div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 12px; color: #555">Single Level Shadow DOM</h3>
+        <div
+          id="shadow-container-1"
+          style="border: 2px solid #667eea; padding: 16px; border-radius: 8px"
+        ></div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 12px; color: #555">
+          Nested Shadow DOM (2 Levels)
+        </h3>
+        <div
+          id="shadow-container-2"
+          style="border: 2px solid #764ba2; padding: 16px; border-radius: 8px"
+        ></div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 12px; color: #555">
+          Deeply Nested Shadow DOM (3 Levels)
+        </h3>
+        <div
+          id="shadow-container-3"
+          style="border: 2px solid #28a745; padding: 16px; border-radius: 8px"
+        ></div>
+
+        <h3 style="margin-top: 20px; margin-bottom: 12px; color: #555">
+          Shadow DOM with Form Elements
+        </h3>
+        <div
+          id="shadow-container-form"
+          style="border: 2px solid #dc3545; padding: 16px; border-radius: 8px"
+        ></div>
+      </div>
     </div>
 
     <script>
       // Form submission handlers (prevent actual submission)
-      document.querySelectorAll("form").forEach((form) => {
-        form.addEventListener("submit", (e) => {
+      document.querySelectorAll('form').forEach((form) => {
+        form.addEventListener('submit', (e) => {
           e.preventDefault();
           alert(`Form "${form.id}" submitted! (prevented for testing)`);
         });
       });
 
       // Button click handlers
-      document
-        .querySelectorAll('button:not([type="submit"])')
-        .forEach((button) => {
-          if (!button.closest("form")) {
-            button.addEventListener("click", () => {
-              alert(`Button "${button.textContent}" clicked!`);
-            });
-          }
-        });
+      document.querySelectorAll('button:not([type="submit"])').forEach((button) => {
+        if (!button.closest('form')) {
+          button.addEventListener('click', () => {
+            alert(`Button "${button.textContent}" clicked!`);
+          });
+        }
+      });
 
-      console.log(
-        "🎬 Test page loaded! Start recording to test the extension."
-      );
+      // ====== Shadow DOM Creation ======
+
+      // Helper function to create styled elements
+      function createShadowStyles() {
+        return `
+          <style>
+            * {
+              box-sizing: border-box;
+            }
+            .shadow-content {
+              padding: 16px;
+              background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+              border-radius: 6px;
+              margin-bottom: 12px;
+            }
+            .shadow-title {
+              font-size: 16px;
+              font-weight: 600;
+              color: #333;
+              margin-bottom: 12px;
+            }
+            .shadow-button {
+              padding: 8px 16px;
+              background: #667eea;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              cursor: pointer;
+              font-size: 14px;
+              font-weight: 600;
+              margin-right: 8px;
+              margin-bottom: 8px;
+            }
+            .shadow-button:hover {
+              background: #5568d3;
+            }
+            .shadow-input {
+              width: 100%;
+              padding: 8px 12px;
+              border: 2px solid #e0e0e0;
+              border-radius: 4px;
+              font-size: 14px;
+              margin-bottom: 8px;
+            }
+            .shadow-input:focus {
+              outline: none;
+              border-color: #667eea;
+            }
+            .nested-container {
+              border: 2px dashed #667eea;
+              padding: 12px;
+              border-radius: 6px;
+              background: rgba(255, 255, 255, 0.5);
+            }
+            .info-text {
+              color: #666;
+              font-size: 12px;
+              margin-top: 8px;
+            }
+          </style>
+        `;
+      }
+
+      // 1. Single Level Shadow DOM
+      const container1 = document.getElementById('shadow-container-1');
+      const shadow1 = container1.attachShadow({ mode: 'open' });
+      shadow1.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content">
+          <div class="shadow-title">Single Shadow DOM Component</div>
+          <button class="shadow-button" id="shadow-btn-1">Click Me (Shadow Level 1)</button>
+          <button class="shadow-button" id="shadow-btn-2">Another Button</button>
+          <input type="text" class="shadow-input" placeholder="Type in shadow DOM..." id="shadow-input-1" />
+          <div class="info-text">✓ This content is inside a shadow root</div>
+        </div>
+      `;
+
+      // Add event listeners to shadow DOM elements
+      shadow1.getElementById('shadow-btn-1').addEventListener('click', () => {
+        alert('Button inside Shadow DOM clicked!');
+      });
+      shadow1.getElementById('shadow-btn-2').addEventListener('click', () => {
+        alert('Another shadow button clicked!');
+      });
+
+      // 2. Nested Shadow DOM (2 Levels)
+      const container2 = document.getElementById('shadow-container-2');
+      const shadow2 = container2.attachShadow({ mode: 'open' });
+      shadow2.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content">
+          <div class="shadow-title">Level 1 Shadow DOM</div>
+          <button class="shadow-button" id="level1-btn">Level 1 Button</button>
+          <div class="nested-container" id="nested-host-1"></div>
+        </div>
+      `;
+
+      // Create nested shadow DOM inside the first shadow
+      const nestedHost1 = shadow2.getElementById('nested-host-1');
+      const nestedShadow1 = nestedHost1.attachShadow({ mode: 'open' });
+      nestedShadow1.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content" style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);">
+          <div class="shadow-title">Level 2 Shadow DOM (Nested)</div>
+          <button class="shadow-button" id="level2-btn">Level 2 Button</button>
+          <input type="text" class="shadow-input" placeholder="Nested input..." id="nested-input-1" />
+          <div class="info-text">✓ This is nested inside another shadow root</div>
+        </div>
+      `;
+
+      shadow2.getElementById('level1-btn').addEventListener('click', () => {
+        alert('Level 1 Shadow DOM button clicked!');
+      });
+      nestedShadow1.getElementById('level2-btn').addEventListener('click', () => {
+        alert('Level 2 (Nested) Shadow DOM button clicked!');
+      });
+
+      // 3. Deeply Nested Shadow DOM (3 Levels)
+      const container3 = document.getElementById('shadow-container-3');
+      const shadow3 = container3.attachShadow({ mode: 'open' });
+      shadow3.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content">
+          <div class="shadow-title">Level 1 Shadow DOM</div>
+          <button class="shadow-button" id="deep-level1-btn">Level 1 Button</button>
+          <div class="nested-container" id="deep-nested-host-1"></div>
+        </div>
+      `;
+
+      const deepNestedHost1 = shadow3.getElementById('deep-nested-host-1');
+      const deepNestedShadow1 = deepNestedHost1.attachShadow({ mode: 'open' });
+      deepNestedShadow1.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+          <div class="shadow-title">Level 2 Shadow DOM</div>
+          <button class="shadow-button" id="deep-level2-btn">Level 2 Button</button>
+          <div class="nested-container" id="deep-nested-host-2"></div>
+        </div>
+      `;
+
+      const deepNestedHost2 = deepNestedShadow1.getElementById('deep-nested-host-2');
+      const deepNestedShadow2 = deepNestedHost2.attachShadow({ mode: 'open' });
+      deepNestedShadow2.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content" style="background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);">
+          <div class="shadow-title">Level 3 Shadow DOM (Deeply Nested)</div>
+          <button class="shadow-button" id="deep-level3-btn">Level 3 Button</button>
+          <input type="text" class="shadow-input" placeholder="Deep nested input..." id="deep-input" />
+          <div class="info-text">✓ This is 3 levels deep in shadow roots!</div>
+        </div>
+      `;
+
+      shadow3.getElementById('deep-level1-btn').addEventListener('click', () => {
+        alert('Deep Level 1 button clicked!');
+      });
+      deepNestedShadow1.getElementById('deep-level2-btn').addEventListener('click', () => {
+        alert('Deep Level 2 button clicked!');
+      });
+      deepNestedShadow2.getElementById('deep-level3-btn').addEventListener('click', () => {
+        alert('Deep Level 3 button clicked!');
+      });
+
+      // 4. Shadow DOM with Form Elements
+      const containerForm = document.getElementById('shadow-container-form');
+      const shadowForm = containerForm.attachShadow({ mode: 'open' });
+      shadowForm.innerHTML = `
+        ${createShadowStyles()}
+        <div class="shadow-content">
+          <div class="shadow-title">Shadow DOM Login Form</div>
+          <form id="shadow-login-form">
+            <input 
+              type="email" 
+              class="shadow-input" 
+              placeholder="Email in shadow DOM" 
+              id="shadow-email"
+              required 
+            />
+            <input 
+              type="password" 
+              class="shadow-input" 
+              placeholder="Password in shadow DOM" 
+              id="shadow-password"
+              required 
+            />
+            <div style="margin-bottom: 8px;">
+              <label style="display: flex; align-items: center; gap: 8px; color: #333;">
+                <input type="checkbox" id="shadow-remember" />
+                <span>Remember me (shadow)</span>
+              </label>
+            </div>
+            <button type="submit" class="shadow-button">Login (Shadow)</button>
+            <button type="button" class="shadow-button" style="background: #6c757d;" id="shadow-cancel">Cancel</button>
+          </form>
+          <div class="info-text">✓ Complete form inside shadow DOM</div>
+        </div>
+      `;
+
+      shadowForm.getElementById('shadow-login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = shadowForm.getElementById('shadow-email').value;
+        alert(`Shadow DOM form submitted with email: ${email}`);
+      });
+      shadowForm.getElementById('shadow-cancel').addEventListener('click', () => {
+        shadowForm.getElementById('shadow-login-form').reset();
+        alert('Shadow form cancelled!');
+      });
+
+      console.log('🎬 Test page loaded! Start recording to test the extension.');
+      console.log('🌑 Shadow DOM components created:');
+      console.log('  - Single level shadow DOM');
+      console.log('  - 2-level nested shadow DOM');
+      console.log('  - 3-level deeply nested shadow DOM');
+      console.log('  - Shadow DOM with form elements');
+      console.log('\nTo access shadow DOMs in console:');
+      console.log('  document.getElementById("shadow-container-1").shadowRoot');
+      console.log('  document.getElementById("shadow-container-2").shadowRoot');
+      console.log('  document.getElementById("shadow-container-3").shadowRoot');
+      console.log('  document.getElementById("shadow-container-form").shadowRoot');
     </script>
   </body>
 </html>

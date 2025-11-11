@@ -5,6 +5,11 @@ import {
   getElementAttributes,
   getElementText,
 } from "../../utils/selectorGenerator";
+import {
+  isInShadowRoot,
+  generateShadowSelector,
+  describeShadowPath,
+} from "../../utils/shadowDomHelper";
 
 export class StepFactory {
   create(
@@ -12,6 +17,10 @@ export class StepFactory {
     eventType: TestStep["eventType"],
     value?: string
   ): TestStep {
+    const shadowPath = isInShadowRoot(element)
+      ? generateShadowSelector(element, generateSelector) ?? undefined
+      : undefined;
+
     const step: TestStep = {
       id: this.generateId(),
       selector: generateSelector(element),
@@ -24,6 +33,7 @@ export class StepFactory {
       attributes: getElementAttributes(element),
       framePath: this.getFramePath(),
       url: window.location.href, // Capture current URL
+      shadowPath, // Include shadow path if element is in shadow DOM
     };
 
     console.log("📝 Step created:", {
@@ -32,6 +42,8 @@ export class StepFactory {
       selector: step.selector,
       url: step.url,
       value: step.value?.substring(0, 50),
+      inShadowDOM: !!shadowPath,
+      shadowPath: shadowPath ? describeShadowPath(shadowPath) : undefined,
     });
 
     return step;

@@ -1,5 +1,6 @@
 import { TestStep } from "../../types";
 import { ElementHighlighter } from "../ui/ElementHighlighter";
+import { getEventTarget } from "../../utils/shadowDomHelper";
 
 type EventCallback = (
   element: Element,
@@ -10,6 +11,7 @@ type EventCallback = (
 export class EventCapture {
   private readonly IGNORED_IDS = [
     "pain-ai-highlight",
+    "pain-ai-highlight-label",
     "pain-ai-recording-indicator",
   ];
   private isActive = false;
@@ -64,7 +66,7 @@ export class EventCapture {
   private handleMouseOver = (event: MouseEvent) => {
     if (!this.isActive) return;
 
-    const target = event.target as Element;
+    const target = getEventTarget(event);
     if (this.isIgnoredElement(target)) return;
 
     this.highlighter?.show(target);
@@ -73,8 +75,16 @@ export class EventCapture {
   private handleClick = (event: MouseEvent) => {
     if (!this.isActive) return;
 
-    const target = event.target as Element;
+    const target = getEventTarget(event);
     if (this.isIgnoredElement(target)) return;
+
+    console.log("🖱️ Click captured:", {
+      tag: target.tagName,
+      id: target.id,
+      class: target.className,
+      text: target.textContent?.substring(0, 50),
+      inShadowDOM: target.getRootNode() !== document,
+    });
 
     this.onCapture(target, "click");
   };
@@ -82,7 +92,7 @@ export class EventCapture {
   private handleInput = (event: Event) => {
     if (!this.isActive) return;
 
-    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+    const target = getEventTarget(event) as HTMLInputElement | HTMLTextAreaElement;
 
     // Clear existing timer for this element
     const existingTimer = this.inputTimers.get(target);
@@ -118,7 +128,7 @@ export class EventCapture {
   private handleChange = (event: Event) => {
     if (!this.isActive) return;
 
-    const target = event.target as HTMLSelectElement | HTMLInputElement;
+    const target = getEventTarget(event) as HTMLSelectElement | HTMLInputElement;
     const value = this.extractValue(target);
 
     console.log("🔄 Change captured:", {
@@ -126,6 +136,7 @@ export class EventCapture {
       type: (target as HTMLInputElement).type,
       id: target.id || target.name,
       value: value,
+      inShadowDOM: target.getRootNode() !== document,
     });
 
     this.onCapture(target, "change", value);

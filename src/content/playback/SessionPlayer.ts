@@ -129,6 +129,20 @@ export class SessionPlayer {
   }
 
   private async findElement(step: TestStep): Promise<Element | null> {
+    // If element is in shadow DOM, use shadow path to find it
+    if (step.shadowPath) {
+      const { findElementInShadow } = await import("../../utils/shadowDomHelper");
+      const element = findElementInShadow(step.shadowPath);
+      if (element) {
+        console.log(`🌑 Found element in Shadow DOM:`, {
+          shadowHosts: step.shadowPath.shadowHosts.length,
+          finalSelector: step.shadowPath.finalSelector,
+        });
+        return element;
+      }
+    }
+
+    // Try regular selector
     let element = document.querySelector(step.selector);
     
     if (!element && step.xpath) {
