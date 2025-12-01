@@ -10,8 +10,8 @@ import { SessionPlayer } from "./playback/SessionPlayer";
 class RecordingManager {
   private isRecording = false;
   private highlighter: ElementHighlighter;
-  private indicator: RecordingIndicator;
-  private panel: RecordingPanel;
+  private indicator?: RecordingIndicator;
+  private panel?: RecordingPanel;
   private eventCapture: EventCapture;
   private stepFactory: StepFactory;
   private contextDetector: ContextDetector;
@@ -21,12 +21,20 @@ class RecordingManager {
 
   constructor() {
     this.highlighter = new ElementHighlighter();
-    this.indicator = new RecordingIndicator();
-    this.panel = new RecordingPanel();
+    this.eventCapture = new EventCapture(this.handleStepRecorded);
     this.stepFactory = new StepFactory();
     this.contextDetector = new ContextDetector();
     this.sessionPlayer = new SessionPlayer();
-    this.eventCapture = new EventCapture(this.handleStepRecorded);
+
+    // Only initialize UI components in the top frame
+    if (window === window.top) {
+      this.indicator = new RecordingIndicator();
+      this.panel = new RecordingPanel();
+      
+      // Listen for steps from child iframes
+      window.addEventListener("message", this.handleIframeMessage);
+    }
+
     this.setupMessageListener();
     this.setupKeyboardShortcuts();
   }
@@ -67,9 +75,13 @@ class RecordingManager {
     if (this.isRecording) return;
 
     this.isRecording = true;
+    this.isRecording = true;
     this.eventCapture.start(this.highlighter);
-    this.indicator.show();
-    this.panel.show();
+    
+    if (window === window.top) {
+      this.indicator?.show();
+      this.panel?.show();
+    }
 
     console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
     console.log("🎬 RECORDING STARTED");
@@ -85,10 +97,14 @@ class RecordingManager {
     if (!this.isRecording) return;
 
     this.isRecording = false;
+    this.isRecording = false;
     this.eventCapture.stop();
     this.highlighter.hide();
-    this.indicator.hide();
-    this.panel.hide();
+    
+    if (window === window.top) {
+      this.indicator?.hide();
+      this.panel?.hide();
+    }
 
     // Remove navigation tracking
     this.cleanupNavigationTracking();
@@ -199,7 +215,7 @@ class RecordingManager {
           context: `Navigate to: ${newUrl}`,
         };
 
-        this.panel.addStep(navigationStep, `Navigate to: ${newUrl}`);
+        this.panel?.addStep(navigationStep, `Navigate to: ${newUrl}`);
 
         chrome.runtime
           .sendMessage({
@@ -249,31 +265,53 @@ class RecordingManager {
     const contextDescription =
       this.contextDetector.getShortDescription(context);
 
-    const enrichedStep = { ...step, context: contextDescription };
+    // Determine if we're in an iframe
+    const isInIframe = window !== window.top;
+    const iframeIndicator = isInIframe ? "🖼️ " : "";
+    const enrichedContext = `${iframeIndicator}${contextDescription}`;
+
+    const enrichedStep = { ...step, context: enrichedContext };
 
     console.log("✅ Step recorded and enriched:", {
       stepId: enrichedStep.id,
       eventType: enrichedStep.eventType,
-      context: contextDescription,
+      context: enrichedContext,
       selector: enrichedStep.selector,
       value: enrichedStep.value?.substring(0, 50),
       url: enrichedStep.url,
       timestamp: enrichedStep.timestamp,
+      isInIframe,
+      framePath: enrichedStep.framePath,
     });
 
-    // Add to live panel
-    this.panel.addStep(enrichedStep, contextDescription);
+    // Add to live panel only if we are in the top frame
+    if (window === window.top) {
+      this.panel?.addStep(enrichedStep, enrichedContext);
+    } else {
+      // If in iframe, send to parent frame for UI display
+      try {
+        window.parent.postMessage(
+          {
+            type: "IFRAME_TEST_STEP",
+            payload: enrichedStep,
+          },
+          "*"
+        );
+        console.log("📤 Step forwarded to parent frame via postMessage");
+      } catch (error) {
+        console.warn("⚠️ Could not send to parent frame:", error);
+      }
+    }
 
-    // Send to popup/background
+    // Send to popup/background (for storage)
     // Note: chrome.runtime.sendMessage broadcasts to ALL listeners
-    // (background script, popup, etc.) - no need for manual forwarding
     chrome.runtime
       .sendMessage({
         type: "TEST_STEP",
         payload: enrichedStep,
       } as ChromeMessage)
       .then(() => {
-        console.log("📤 Step message sent successfully");
+        console.log("📤 Step message sent to background successfully");
       })
       .catch((error) => {
         // Message may fail if no receivers, that's okay
@@ -281,6 +319,25 @@ class RecordingManager {
       });
 
     this.highlighter.flash();
+  };
+
+
+  private handleIframeMessage = (event: MessageEvent) => {
+    // Only process our custom iframe step messages
+    if (event.data?.type === "IFRAME_TEST_STEP" && this.isRecording) {
+      const step: TestStep = event.data.payload;
+      
+      console.log("📥 Received step from iframe:", {
+        stepId: step.id,
+        context: step.context,
+        selector: step.selector,
+        framePath: step.framePath,
+      });
+
+      // Add to the main frame's recording panel
+      const contextDescription = step.context || "🖼️ Iframe Interaction";
+      this.panel?.addStep(step, contextDescription);
+    }
   };
 }
 

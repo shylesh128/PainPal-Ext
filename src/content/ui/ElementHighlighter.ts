@@ -17,13 +17,14 @@ export class ElementHighlighter {
     overlay.id = this.HIGHLIGHT_ID;
     overlay.style.cssText = `
       position: absolute;
-      border: 3px solid #4CAF50;
-      background: rgba(76, 175, 80, 0.1);
+      border: 2px solid #74AA9C;
+      background: rgba(116, 170, 156, 0.15);
       pointer-events: none;
       z-index: 999999;
       display: none;
-      box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+      box-shadow: 0 0 15px rgba(116, 170, 156, 0.3);
       transition: all 0.1s ease;
+      border-radius: 4px;
     `;
     document.body.appendChild(overlay);
     return overlay;
@@ -37,17 +38,18 @@ export class ElementHighlighter {
     label.id = this.LABEL_ID;
     label.style.cssText = `
       position: absolute;
-      background: rgba(0, 0, 0, 0.85);
-      color: white;
-      padding: 4px 8px;
-      border-radius: 4px;
+      background: #161616;
+      color: #E7E7E8;
+      padding: 6px 10px;
+      border-radius: 6px;
       font-size: 11px;
-      font-family: monospace;
+      font-family: 'Fira Code', monospace;
       pointer-events: none;
       z-index: 1000000;
       display: none;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      border: 1px solid #333;
     `;
     document.body.appendChild(label);
     return label;
@@ -72,13 +74,13 @@ export class ElementHighlighter {
     
     // Change color for shadow DOM elements (orange) vs regular DOM (green)
     if (isInShadow) {
-      this.overlay.style.borderColor = "#FF9800";
-      this.overlay.style.background = "rgba(255, 152, 0, 0.15)";
-      this.overlay.style.boxShadow = "0 0 10px rgba(255, 152, 0, 0.6)";
+      this.overlay.style.borderColor = "#F59E0B";
+      this.overlay.style.background = "rgba(245, 158, 11, 0.15)";
+      this.overlay.style.boxShadow = "0 0 15px rgba(245, 158, 11, 0.3)";
     } else {
-      this.overlay.style.borderColor = "#4CAF50";
-      this.overlay.style.background = "rgba(76, 175, 80, 0.1)";
-      this.overlay.style.boxShadow = "0 0 10px rgba(76, 175, 80, 0.5)";
+      this.overlay.style.borderColor = "#74AA9C";
+      this.overlay.style.background = "rgba(116, 170, 156, 0.15)";
+      this.overlay.style.boxShadow = "0 0 15px rgba(116, 170, 156, 0.3)";
     }
 
     // Show label with element info
@@ -117,11 +119,13 @@ export class ElementHighlighter {
     
     // Color label based on shadow DOM status
     if (isInShadow) {
-      this.label.style.background = "rgba(255, 152, 0, 0.95)";
-      this.label.style.color = "black";
+      this.label.style.background = "#161616";
+      this.label.style.color = "#F59E0B";
+      this.label.style.borderColor = "#F59E0B";
     } else {
-      this.label.style.background = "rgba(0, 0, 0, 0.85)";
-      this.label.style.color = "white";
+      this.label.style.background = "#161616";
+      this.label.style.color = "#74AA9C";
+      this.label.style.borderColor = "#74AA9C";
     }
   }
 
@@ -131,17 +135,17 @@ export class ElementHighlighter {
   }
 
   flash() {
-    this.overlay.style.background = "rgba(255, 152, 0, 0.3)";
-    this.overlay.style.borderColor = "#FF9800";
+    this.overlay.style.background = "rgba(245, 158, 11, 0.3)";
+    this.overlay.style.borderColor = "#F59E0B";
 
     setTimeout(() => {
       const currentElement = this.overlay.getAttribute("data-element-in-shadow");
       if (currentElement === "true") {
-        this.overlay.style.background = "rgba(255, 152, 0, 0.15)";
-        this.overlay.style.borderColor = "#FF9800";
+        this.overlay.style.background = "rgba(245, 158, 11, 0.15)";
+        this.overlay.style.borderColor = "#F59E0B";
       } else {
-        this.overlay.style.background = "rgba(76, 175, 80, 0.1)";
-        this.overlay.style.borderColor = "#4CAF50";
+        this.overlay.style.background = "rgba(116, 170, 156, 0.15)";
+        this.overlay.style.borderColor = "#74AA9C";
       }
     }, 200);
   }

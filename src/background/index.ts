@@ -54,6 +54,14 @@ chrome.runtime.onMessage.addListener((message: ChromeMessage | any, sender, send
     // Store the step in chrome.storage.local immediately
     // This ensures steps are saved even if popup is closed
     try {
+      // Forward the step to the active tab so the top-level frame can update the UI
+      if (sender.tab && sender.tab.id) {
+        chrome.tabs.sendMessage(sender.tab.id, {
+          type: 'TEST_STEP_FORWARDED',
+          payload: message.payload,
+        });
+      }
+
       chrome.storage.local.get('testSteps', (result) => {
         if (chrome.runtime.lastError) {
           console.error('❌ Error reading from storage:', chrome.runtime.lastError);

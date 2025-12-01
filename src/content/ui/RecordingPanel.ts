@@ -35,15 +35,17 @@ export class RecordingPanel {
           right: 20px;
           width: 380px;
           max-height: 500px;
-          background: white;
-          border-radius: 12px;
-          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+          background: rgba(13, 13, 13, 0.95);
+          backdrop-filter: blur(10px);
+          border-radius: 16px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
           z-index: 9999998;
-          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
           display: flex;
           flex-direction: column;
-          animation: slideInUp 0.3s ease-out;
-          border: 2px solid #f44336;
+          animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+          border: 1px solid #2A2A2A;
+          overflow: hidden;
         }
 
         @keyframes slideInUp {
@@ -70,10 +72,10 @@ export class RecordingPanel {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding: 12px 16px;
-          background: linear-gradient(135deg, #f44336 0%, #e91e63 100%);
-          color: white;
-          border-radius: 10px 10px 0 0;
+          padding: 16px;
+          background: #1A1A1A;
+          color: #E7E7E8;
+          border-bottom: 1px solid #2A2A2A;
           user-select: none;
           cursor: move;
         }
@@ -95,8 +97,9 @@ export class RecordingPanel {
         }
 
         .pain-ai-step-counter {
-          background: rgba(255, 255, 255, 0.2);
-          padding: 2px 8px;
+          background: #232323;
+          color: #A9A9AA;
+          padding: 4px 10px;
           border-radius: 10px;
           font-size: 12px;
         }
@@ -121,8 +124,8 @@ export class RecordingPanel {
         .pain-ai-panel-body {
           flex: 1;
           overflow-y: auto;
-          padding: 12px;
-          background: #fafafa;
+          padding: 16px;
+          background: #0D0D0D;
           max-height: 380px;
         }
 
@@ -133,12 +136,19 @@ export class RecordingPanel {
         }
 
         .pain-ai-step-item {
-          background: white;
-          padding: 10px 12px;
-          border-radius: 8px;
-          border-left: 3px solid #4caf50;
-          animation: slideInRight 0.3s ease-out;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+          background: #1A1A1A;
+          padding: 12px 14px;
+          border-radius: 10px;
+          border-left: 4px solid #74AA9C;
+          animation: slideInRight 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+          transition: transform 0.2s ease;
+          border: 1px solid #2A2A2A;
+        }
+
+        .pain-ai-step-item:hover {
+          transform: translateX(2px);
+          background: #232323;
         }
 
         @keyframes slideInRight {
@@ -153,15 +163,15 @@ export class RecordingPanel {
         }
 
         .pain-ai-step-item.click {
-          border-left-color: #2196f3;
+          border-left-color: #74AA9C;
         }
 
         .pain-ai-step-item.input {
-          border-left-color: #9c27b0;
+          border-left-color: #649A8D;
         }
 
         .pain-ai-step-item.change {
-          border-left-color: #ff9800;
+          border-left-color: #F59E0B;
         }
 
         .pain-ai-step-header {
@@ -172,34 +182,35 @@ export class RecordingPanel {
         }
 
         .pain-ai-step-number {
-          background: #e0e0e0;
-          color: #333;
+          background: #232323;
+          color: #A9A9AA;
           font-size: 11px;
           font-weight: 600;
           padding: 2px 6px;
-          border-radius: 4px;
+          border-radius: 6px;
           min-width: 20px;
           text-align: center;
         }
 
         .pain-ai-step-type {
-          background: #e3f2fd;
-          color: #1976d2;
+          background: rgba(116, 170, 156, 0.15);
+          color: #74AA9C;
           font-size: 10px;
-          font-weight: 600;
-          padding: 2px 6px;
-          border-radius: 4px;
+          font-weight: 700;
+          padding: 3px 8px;
+          border-radius: 6px;
           text-transform: uppercase;
+          letter-spacing: 0.5px;
         }
 
         .pain-ai-step-item.input .pain-ai-step-type {
-          background: #f3e5f5;
-          color: #7b1fa2;
+          background: rgba(100, 154, 141, 0.15);
+          color: #649A8D;
         }
 
         .pain-ai-step-item.change .pain-ai-step-type {
-          background: #fff3e0;
-          color: #f57c00;
+          background: rgba(245, 158, 11, 0.15);
+          color: #F59E0B;
         }
 
         .pain-ai-step-context {
@@ -210,9 +221,10 @@ export class RecordingPanel {
 
         .pain-ai-step-description {
           font-size: 13px;
-          color: #212121;
-          margin-bottom: 4px;
+          color: #E7E7E8;
+          margin-bottom: 6px;
           font-weight: 500;
+          line-height: 1.4;
         }
 
         .pain-ai-step-details {
@@ -222,22 +234,22 @@ export class RecordingPanel {
         }
 
         .pain-ai-step-value {
-          margin-top: 4px;
-          padding: 4px 8px;
-          background: #fffbea;
-          border-radius: 4px;
+          margin-top: 6px;
+          padding: 6px 10px;
+          background: #111111;
+          border-radius: 6px;
           font-size: 11px;
-          color: #f57c00;
-          font-family: 'Courier New', monospace;
+          color: #A9A9AA;
+          font-family: 'Fira Code', monospace;
+          border: 1px solid #2B2B2B;
         }
 
         .pain-ai-panel-footer {
-          padding: 8px 12px;
-          background: #f5f5f5;
-          border-top: 1px solid #e0e0e0;
-          border-radius: 0 0 10px 10px;
+          padding: 12px 16px;
+          background: #1A1A1A;
+          border-top: 1px solid #2A2A2A;
           font-size: 11px;
-          color: #757575;
+          color: #7A7A7A;
           text-align: center;
         }
 

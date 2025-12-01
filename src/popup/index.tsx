@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import './styles.css';
 import { TestRecorder } from '../components/TestRecorder';
 import { SessionManager } from '../components/SessionManager';
+import { ToastProvider } from '../context/ToastContext';
+import { ToastContainer } from '../components/Toast';
 
 type SidebarTab = 'recorder' | 'sessions';
 
@@ -20,15 +22,17 @@ const Popup: React.FC = () => {
         <button
           className={activeTab === 'recorder' ? 'active' : ''}
           onClick={() => setActiveTab('recorder')}
+          aria-label="Recorder tab"
         >
-          <span className="tab-icon">🎬</span>
+          <span className="tab-icon" aria-hidden="true">🎬</span>
           <span className="tab-label">Recorder</span>
         </button>
         <button
           className={activeTab === 'sessions' ? 'active' : ''}
           onClick={() => setActiveTab('sessions')}
+          aria-label="Sessions tab"
         >
-          <span className="tab-icon">📚</span>
+          <span className="tab-icon" aria-hidden="true">📚</span>
           <span className="tab-label">Sessions</span>
         </button>
       </div>
@@ -46,10 +50,15 @@ const Popup: React.FC = () => {
         {activeTab === 'recorder' && <TestRecorder />}
         {activeTab === 'sessions' && <SessionManager />}
       </div>
+      <ToastContainer />
     </div>
   );
 };
 
 // Mount the React app
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement);
-root.render(<Popup />);
+root.render(
+  <ToastProvider>
+    <Popup />
+  </ToastProvider>
+);

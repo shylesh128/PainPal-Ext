@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { StoredTestSession } from '../types';
 import { storage } from '../utils/storage';
 import { StepEditor } from './StepEditor';
+import { useToast } from '../context/ToastContext';
 
 export const SessionManager: React.FC = () => {
   const [sessions, setSessions] = useState<StoredTestSession[]>([]);
   const [selectedSession, setSelectedSession] = useState<StoredTestSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { addToast } = useToast();
 
   useEffect(() => {
     loadSessions();
@@ -26,7 +28,9 @@ export const SessionManager: React.FC = () => {
   };
 
   const handleDeleteSession = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this session?')) return;
+    // Custom confirmation using toast context
+    const confirmed = window.confirm('Are you sure you want to delete this session?');
+    if (!confirmed) return;
     
     try {
       await storage.deleteSession(id);
@@ -34,24 +38,29 @@ export const SessionManager: React.FC = () => {
       if (selectedSession?.id === id) {
         setSelectedSession(null);
       }
+      addToast('Session deleted successfully', 'success');
     } catch (error) {
       console.error('Failed to delete session:', error);
-      alert('Failed to delete session');
+      addToast('Failed to delete session', 'error');
     }
   };
 
   const handlePlaySession = async (session: StoredTestSession) => {
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab.id) return;
+      if (!tab.id) {
+        addToast('No active tab found', 'error');
+        return;
+      }
 
       chrome.tabs.sendMessage(tab.id, {
         type: 'PLAY_SESSION',
         payload: session
       });
+      addToast('Playing session...', 'info');
     } catch (error) {
       console.error('Failed to play session:', error);
-      alert('Failed to play session');
+      addToast('Failed to play session', 'error');
     }
   };
 
@@ -60,9 +69,10 @@ export const SessionManager: React.FC = () => {
       await storage.saveSession(updated);
       setSessions(sessions.map(s => s.id === updated.id ? updated : s));
       setSelectedSession(updated);
+      addToast('Session updated successfully', 'success');
     } catch (error) {
       console.error('Failed to update session:', error);
-      alert('Failed to update session');
+      addToast('Failed to update session', 'error');
     }
   };
 

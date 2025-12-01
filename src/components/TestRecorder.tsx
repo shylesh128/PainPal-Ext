@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useRecording } from "../popup/hooks/useRecording";
 import { RecordingControls } from "./RecordingControls";
 import { TestStepsList } from "./TestStepsList";
+import { useToast } from "../context/ToastContext";
 
 export const TestRecorder: React.FC = () => {
   const {
@@ -14,26 +15,27 @@ export const TestRecorder: React.FC = () => {
   } = useRecording();
   const [sessionName, setSessionName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { addToast } = useToast();
 
   const handleSaveSession = async () => {
     if (!sessionName.trim()) {
-      alert("Please enter a session name");
+      addToast("Please enter a session name", "warning");
       return;
     }
 
     if (steps.length === 0) {
-      alert("No steps to save");
+      addToast("No steps to save", "warning");
       return;
     }
 
     setIsSaving(true);
     try {
       await saveSession(sessionName);
-      alert(`Session "${sessionName}" saved successfully!`);
+      addToast(`Session "${sessionName}" saved successfully!`, "success");
       setSessionName("");
       clearSteps();
     } catch (error) {
-      alert("Failed to save session");
+      addToast("Failed to save session", "error");
       console.error(error);
     } finally {
       setIsSaving(false);

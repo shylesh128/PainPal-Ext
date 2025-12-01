@@ -3,64 +3,64 @@ export const theme = {
   colors: {
     // Primary Brand Colors
     primary: {
-      main: '#2563eb', // Professional blue
-      light: '#3b82f6',
-      dark: '#1e40af',
-      gradient: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)',
+      main: '#74AA9C',       // ChatGPT green
+      light: '#8ABFB3',      // Link color
+      dark: '#649A8D',       // Primary Hover
+      gradient: 'linear-gradient(135deg, #74AA9C 0%, #649A8D 100%)',
     },
     
     // Secondary Colors
     secondary: {
-      main: '#7c3aed', // Purple accent
-      light: '#8b5cf6',
-      dark: '#6d28d9',
+      main: '#74AA9C',
+      light: '#A7C8BE',
+      dark: '#5E8C81',
     },
     
     // Status Colors
     status: {
-      success: '#10b981',
-      warning: '#f59e0b',
-      error: '#ef4444',
-      info: '#3b82f6',
+      success: '#74AA9C',
+      warning: '#F59E0B',
+      error: '#EF4444',
+      info: '#8ABFB3',
     },
     
     // Neutral Colors
     neutral: {
-      white: '#ffffff',
-      gray50: '#f9fafb',
-      gray100: '#f3f4f6',
-      gray200: '#e5e7eb',
-      gray300: '#d1d5db',
-      gray400: '#9ca3af',
-      gray500: '#6b7280',
-      gray600: '#4b5563',
-      gray700: '#374151',
-      gray800: '#1f2937',
-      gray900: '#111827',
+      white: '#E7E7E8',      // Text Primary
+      gray50: '#1A1A1A',     // Surface
+      gray100: '#1C1C1C',    // Input Bg / Assistant Bg
+      gray200: '#2A2A2A',    // Border
+      gray300: '#333333',    // Input Border
+      gray400: '#7A7A7A',    // Text Muted
+      gray500: '#7F7F7F',    // Input Placeholder
+      gray600: '#A9A9AA',    // Text Secondary
+      gray700: '#E7E7E8',    // Text Primary
+      gray800: '#161616',    // User Message Bg
+      gray900: '#0D0D0D',    // Background
       black: '#000000',
     },
     
     // Background Colors
     background: {
-      primary: '#ffffff',
-      secondary: '#f9fafb',
-      tertiary: '#f3f4f6',
-      dark: '#111827',
+      primary: '#0D0D0D',    // Main Background
+      secondary: '#1A1A1A',  // Surface
+      tertiary: '#232323',   // Surface Hover
+      dark: '#000000',
     },
     
     // Text Colors
     text: {
-      primary: '#111827',
-      secondary: '#4b5563',
-      tertiary: '#9ca3af',
-      inverse: '#ffffff',
+      primary: '#E7E7E8',
+      secondary: '#A9A9AA',
+      tertiary: '#7A7A7A',
+      inverse: '#0D0D0D',
     },
     
     // Border Colors
     border: {
-      light: '#e5e7eb',
-      medium: '#d1d5db',
-      dark: '#9ca3af',
+      light: '#2A2A2A',
+      medium: '#333333',
+      dark: '#1F1F1F',
     },
   },
   
