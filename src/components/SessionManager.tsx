@@ -1,14 +1,16 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { StoredTestSession } from '../types';
 import { storage } from '../utils/storage';
 import { StepEditor } from './StepEditor';
 import { useToast } from '../context/ToastContext';
+import { importSessionFromJSON, importMultipleSessions, exportAllSessions } from '../utils/sessionExporter';
 
 export const SessionManager: React.FC = () => {
   const [sessions, setSessions] = useState<StoredTestSession[]>([]);
   const [selectedSession, setSelectedSession] = useState<StoredTestSession | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const { addToast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     loadSessions();
@@ -76,6 +78,41 @@ export const SessionManager: React.FC = () => {
     }
   };
 
+  const handleExportAll = () => {
+    exportAllSessions(sessions);
+    addToast(`Exported ${sessions.length} sessions`, 'success');
+  };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileSelected = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const importedSessions = await importMultipleSessions(file);
+      
+      // Save all imported sessions
+      for (const session of importedSessions) {
+        await storage.saveSession(session);
+      }
+
+      // Reload sessions
+      await loadSessions();
+      addToast(`Imported ${importedSessions.length} session(s)`, 'success');
+    } catch (error) {
+      console.error('Import failed:', error);
+      addToast(`Import failed: ${error}`, 'error');
+    } finally {
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   const formatDate = (timestamp: number) => {
     return new Date(timestamp).toLocaleString();
   };
@@ -92,11 +129,32 @@ export const SessionManager: React.FC = () => {
 
   return (
     <div className="session-manager">
+      {/* Hidden file input for import */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".json"
+        style={{ display: 'none' }}
+        onChange={handleFileSelected}
+      />
+
       <div className="session-header">
         <h2>Saved Test Sessions</h2>
-        <button className="btn btn-secondary" onClick={loadSessions}>
-          Refresh
-        </button>
+        <div className="session-header-actions">
+          <button className="btn btn-secondary btn-sm" onClick={handleImportClick}>
+            📥 Import
+          </button>
+          <button 
+            className="btn btn-secondary btn-sm" 
+            onClick={handleExportAll}
+            disabled={sessions.length === 0}
+          >
+            📤 Export All
+          </button>
+          <button className="btn btn-secondary" onClick={loadSessions}>
+            Refresh
+          </button>
+        </div>
       </div>
 
       {isLoading ? (

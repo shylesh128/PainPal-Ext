@@ -22,7 +22,9 @@ A powerful Chrome extension for recording user interactions and generating autom
 
 ### Core Capabilities
 - ✅ **Record User Interactions** - Click, input, select, and navigation events
+- ✅ **Playwright-Compatible Selectors** - ARIA labels, roles, test IDs, and semantic attributes
 - ✅ **Smart Context Detection** - Automatically identifies login forms, search fields, etc.
+- ✅ **Full Iframe Support** - Records and replays actions in nested iframes (same-origin)
 - ✅ **Input Debouncing** - Consolidates typing into single steps (no more 100 steps for one field!)
 - ✅ **Multi-Page Recording** - Tracks navigation between pages and SPAs
 - ✅ **Live Recording Panel** - See steps as they're captured in real-time
@@ -33,12 +35,14 @@ A powerful Chrome extension for recording user interactions and generating autom
 - 🌑 **Shadow DOM Support** - Full support for Web Components and nested shadow roots
 
 ### Technical Features
-- 🎯 **Robust Selectors** - CSS selectors with XPath fallback
+- 🎯 **Robust Selectors** - Prioritizes accessibility attributes (aria-label, role, title)
+- 🎚️ **Configurable Priorities** - Customize selector strategy order in Settings
 - 🔄 **Background Storage** - Steps saved even if popup is closed
 - 📊 **IndexedDB Storage** - Persistent session storage
 - ⌨️ **Keyboard Shortcuts** - ESC to stop, Ctrl+Shift+R to toggle
 - 🎨 **Visual Feedback** - Element highlighting and recording indicators
 - 🌑 **Shadow DOM Traversal** - Automatic detection and path generation through shadow boundaries
+- 🖼️ **Iframe Navigation** - Intelligent frame traversal for playback
 
 ---
 
@@ -514,17 +518,20 @@ This is working correctly - duplicate was blocked.
    - `chrome://` pages
    - `chrome-extension://` pages
    - Chrome Web Store
-   - Some iframe content
 
-2. **Dynamic Content**: 
+2. **Cross-Origin Iframes**: 
+   - Cannot access iframes from different domains (browser security)
+   - Same-origin iframes work perfectly with full recording and playback support
+
+3. **Dynamic Content**: 
    - Selectors may break if page structure changes significantly
    - Consider using more specific selectors or XPath
 
-3. **Timing**:
+4. **Timing**:
    - Fixed 500ms delay between playback steps
    - May need adjustment for slow-loading pages
 
-4. **File Uploads**:
+5. **File Uploads**:
    - File input interactions captured but paths are local
    - May not replay correctly on different machines
 

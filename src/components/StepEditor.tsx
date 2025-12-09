@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { StoredTestSession, TestStep } from '../types';
+import { AdvancedStepEditor } from './AdvancedStepEditor';
+import { exportSelectedSteps, exportSessionToJSON, downloadPlaywrightCode } from '../utils/sessionExporter';
+import { useToast } from '../context/ToastContext';
 
 interface StepEditorProps {
   session: StoredTestSession;
@@ -10,6 +13,10 @@ interface StepEditorProps {
 export const StepEditor: React.FC<StepEditorProps> = ({ session, onBack, onSave }) => {
   const [editedSession, setEditedSession] = useState<StoredTestSession>(session);
   const [editingStepId, setEditingStepId] = useState<string | null>(null);
+  const [advancedEditingStep, setAdvancedEditingStep] = useState<{ step: TestStep; index: number } | null>(null);
+  const [selectedStepIds, setSelectedStepIds] = useState<Set<string>>(new Set());
+  const [expandedStepIds, setExpandedStepIds] = useState<Set<string>>(new Set());
+  const { addToast } = useToast();
 
   const handleNameChange = (name: string) => {
     setEditedSession({ ...editedSession, name });
@@ -18,6 +25,7 @@ export const StepEditor: React.FC<StepEditorProps> = ({ session, onBack, onSave 
   const handleDeleteStep = (stepId: string) => {
     const updatedSteps = editedSession.steps.filter(s => s.id !== stepId);
     setEditedSession({ ...editedSession, steps: updatedSteps });
+    addToast('Step deleted', 'success');
   };
 
   const handleUpdateStep = (stepId: string, updates: Partial<TestStep>) => {
@@ -43,8 +51,100 @@ export const StepEditor: React.FC<StepEditorProps> = ({ session, onBack, onSave 
     onBack();
   };
 
+  // Bulk selection handlers
+  const handleToggleSelectAll = () => {
+    if (selectedStepIds.size === editedSession.steps.length) {
+      setSelectedStepIds(new Set());
+    } else {
+      setSelectedStepIds(new Set(editedSession.steps.map(s => s.id)));
+    }
+  };
+
+  const handleToggleStepSelection = (stepId: string) => {
+    const newSelection = new Set(selectedStepIds);
+    if (newSelection.has(stepId)) {
+      newSelection.delete(stepId);
+    } else {
+      newSelection.add(stepId);
+    }
+    setSelectedStepIds(newSelection);
+  };
+
+  const handleBulkDelete = () => {
+    const confirmed = window.confirm(`Delete ${selectedStepIds.size} selected steps?`);
+    if (!confirmed) return;
+
+    const updatedSteps = editedSession.steps.filter(s => !selectedStepIds.has(s.id));
+    setEditedSession({ ...editedSession, steps: updatedSteps });
+    setSelectedStepIds(new Set());
+    addToast(`Deleted ${selectedStepIds.size} steps`, 'success');
+  };
+
+  const handleBulkExport = () => {
+    exportSelectedSteps(editedSession, Array.from(selectedStepIds));
+    addToast(`Exported ${selectedStepIds.size} steps`, 'success');
+  };
+
+  const handleDuplicateSelected = () => {
+    const selectedSteps = editedSession.steps.filter(s => selectedStepIds.has(s.id));
+    const duplicates = selectedSteps.map(step => ({
+      ...step,
+      id: `step-${Date.now()}-${Math.random().toString(36).substring(7)}`,
+    }));
+    
+    const updatedSteps = [...editedSession.steps, ...duplicates];
+    setEditedSession({ ...editedSession, steps: updatedSteps });
+    setSelectedStepIds(new Set());
+    addToast(`Duplicated ${selectedSteps.length} steps`, 'success');
+  };
+
+  // Expand/collapse handlers
+  const handleToggleExpand = (stepId: string) => {
+    const newExpanded = new Set(expandedStepIds);
+    if (newExpanded.has(stepId)) {
+      newExpanded.delete(stepId);
+    } else {
+      newExpanded.add(stepId);
+    }
+    setExpandedStepIds(newExpanded);
+  };
+
+  const handleOpenAdvancedEditor = (step: TestStep, index: number) => {
+    setAdvancedEditingStep({ step, index });
+  };
+
+  const handleAdvancedUpdate = (updates: Partial<TestStep>) => {
+    if (!advancedEditingStep) return;
+    handleUpdateStep(advancedEditingStep.step.id, updates);
+  };
+
+  const handleExportSession = () => {
+    exportSessionToJSON(editedSession);
+    addToast('Session exported', 'success');
+  };
+
+  const handleExportPlaywright = () => {
+    downloadPlaywrightCode(editedSession);
+    addToast('Playwright code exported', 'success');
+  };
+
   return (
     <div className="step-editor">
+      {/* Advanced Editor Modal */}
+      {advancedEditingStep && (
+        <div className="modal-overlay">
+          <div className="modal-content advanced-editor-modal">
+            <AdvancedStepEditor
+              step={advancedEditingStep.step}
+              stepNumber={advancedEditingStep.index + 1}
+              onUpdate={handleAdvancedUpdate}
+              onClose={() => setAdvancedEditingStep(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Header */}
       <div className="editor-header">
         <button className="btn btn-secondary" onClick={onBack}>
           ← Back
@@ -56,74 +156,105 @@ export const StepEditor: React.FC<StepEditorProps> = ({ session, onBack, onSave 
           onChange={(e) => handleNameChange(e.target.value)}
           placeholder="Session name"
         />
-        <button className="btn btn-primary" onClick={handleSave}>
-          Save Changes
-        </button>
+        <div className="header-actions">
+          <button className="btn btn-secondary btn-sm" onClick={handleExportSession} title="Export as JSON">
+            📥 Export JSON
+          </button>
+          <button className="btn btn-secondary btn-sm" onClick={handleExportPlaywright} title="Export as Playwright">
+            🎭 Playwright
+          </button>
+          <button className="btn btn-primary" onClick={handleSave}>
+            Save Changes
+          </button>
+        </div>
       </div>
 
+      {/* Info Bar */}
       <div className="editor-info">
-        <p><strong>URL:</strong> {editedSession.url}</p>
-        <p><strong>Steps:</strong> {editedSession.steps.length}</p>
+        <div>
+          <strong>URL:</strong> {editedSession.url}
+        </div>
+        <div>
+          <strong>Steps:</strong> {editedSession.steps.length}
+        </div>
       </div>
 
-      <div className="steps-table">
-        <table>
-          <thead>
-            <tr>
-              <th style={{ width: '50px' }}>#</th>
-              <th style={{ width: '80px' }}>Type</th>
-              <th>Context</th>
-              <th>Selector</th>
-              <th>Value</th>
-              <th style={{ width: '150px' }}>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {editedSession.steps.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="empty-row">
-                  No steps in this session
-                </td>
-              </tr>
-            ) : (
-              editedSession.steps.map((step, index) => (
-                <tr key={step.id}>
-                  <td>{index + 1}</td>
-                  <td>
+      {/* Bulk Actions Toolbar */}
+      {selectedStepIds.size > 0 && (
+        <div className="bulk-actions-toolbar">
+          <span className="selection-count">{selectedStepIds.size} selected</span>
+          <button className="btn btn-sm btn-secondary" onClick={handleDuplicateSelected}>
+            Duplicate
+          </button>
+          <button className="btn btn-sm btn-secondary" onClick={handleBulkExport}>
+            Export Selected
+          </button>
+          <button className="btn btn-sm btn-danger" onClick={handleBulkDelete}>
+            Delete Selected
+          </button>
+          <button className="btn btn-sm btn-secondary" onClick={() => setSelectedStepIds(new Set())}>
+            Clear Selection
+          </button>
+        </div>
+      )}
+
+      {/* Steps List */}
+      <div className="steps-list-container">
+        {editedSession.steps.length === 0 ? (
+          <div className="empty-state">
+            <p>No steps in this session</p>
+          </div>
+        ) : (
+          <div className="steps-list-enhanced">
+            {/* Select All Header */}
+            <div className="steps-list-header">
+              <input
+                type="checkbox"
+                checked={selectedStepIds.size === editedSession.steps.length}
+                onChange={handleToggleSelectAll}
+                title="Select all"
+              />
+              <span>Select All</span>
+            </div>
+
+            {/* Step Items */}
+            {editedSession.steps.map((step, index) => {
+              const isExpanded = expandedStepIds.has(step.id);
+              const isSelected = selectedStepIds.has(step.id);
+
+              return (
+                <div
+                  key={step.id}
+                  className={`step-item-enhanced ${isSelected ? 'selected' : ''}`}
+                >
+                  {/* Step Header */}
+                  <div className="step-header-row">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => handleToggleStepSelection(step.id)}
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                    <span className="step-number">#{index + 1}</span>
                     <span className={`step-type-badge step-type-${step.eventType}`}>
                       {step.eventType}
                     </span>
-                  </td>
-                  <td>{step.context || step.tagName}</td>
-                  <td>
-                    {editingStepId === step.id ? (
-                      <input
-                        type="text"
-                        className="selector-input"
-                        value={step.selector}
-                        onChange={(e) =>
-                          handleUpdateStep(step.id, { selector: e.target.value })
-                        }
-                        onBlur={() => setEditingStepId(null)}
-                        autoFocus
-                      />
-                    ) : (
-                      <code
-                        className="selector-code"
-                        onClick={() => setEditingStepId(step.id)}
-                        title="Click to edit"
+                    <span className="step-context">{step.context || step.tagName}</span>
+                    <div className="step-header-actions">
+                      <button
+                        className="btn-icon"
+                        onClick={() => handleToggleExpand(step.id)}
+                        title={isExpanded ? 'Collapse' : 'Expand'}
                       >
-                        {step.selector}
-                      </code>
-                    )}
-                  </td>
-                  <td>
-                    {step.value && (
-                      <code className="value-code">{step.value}</code>
-                    )}
-                  </td>
-                  <td>
-                    <div className="step-actions">
+                        {isExpanded ? '▲' : '▼'}
+                      </button>
+                      <button
+                        className="btn-icon"
+                        onClick={() => handleOpenAdvancedEditor(step, index)}
+                        title="Advanced Editor"
+                      >
+                        ⚙️
+                      </button>
                       <button
                         className="btn-icon"
                         onClick={() => handleMoveStep(index, 'up')}
@@ -143,17 +274,62 @@ export const StepEditor: React.FC<StepEditorProps> = ({ session, onBack, onSave 
                       <button
                         className="btn-icon btn-danger"
                         onClick={() => handleDeleteStep(step.id)}
-                        title="Delete step"
+                        title="Delete"
                       >
                         ×
                       </button>
                     </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+                  </div>
+
+                  {/* Expanded Details */}
+                  {isExpanded && (
+                    <div className="step-details-expanded">
+                      <div className="detail-row">
+                        <label>Selector:</label>
+                        {editingStepId === step.id ? (
+                          <input
+                            type="text"
+                            className="selector-input"
+                            value={step.selector}
+                            onChange={(e) =>
+                              handleUpdateStep(step.id, { selector: e.target.value })
+                            }
+                            onBlur={() => setEditingStepId(null)}
+                            autoFocus
+                          />
+                        ) : (
+                          <code
+                            className="selector-code"
+                            onClick={() => setEditingStepId(step.id)}
+                            title="Click to edit"
+                          >
+                            {step.selector}
+                          </code>
+                        )}
+                      </div>
+                      {step.value && (
+                        <div className="detail-row">
+                          <label>Value:</label>
+                          <code>{step.value}</code>
+                        </div>
+                      )}
+                      <div className="detail-row">
+                        <label>XPath:</label>
+                        <code className="xpath-code">{step.xpath || 'N/A'}</code>
+                      </div>
+                      {step.framePath && step.framePath.length > 0 && (
+                        <div className="detail-row">
+                          <label>Frame:</label>
+                          <span>🖼️ {step.framePath.join(' → ')}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

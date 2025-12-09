@@ -129,6 +129,30 @@ export class SessionPlayer {
   }
 
   private async findElement(step: TestStep): Promise<Element | null> {
+    // Navigate into iframe chain if framePath is present
+    let targetDocument = document;
+    if (step.framePath && step.framePath.length > 0) {
+      console.log(`🖼️ Navigating into iframe chain:`, step.framePath);
+      
+      for (const frameSelector of step.framePath) {
+        const iframe = targetDocument.querySelector(frameSelector) as HTMLIFrameElement;
+        if (!iframe?.contentWindow) {
+          console.error(`❌ Iframe not found: ${frameSelector}`);
+          return null;
+        }
+
+        try {
+          // Wait for iframe to be ready
+          await this.waitForIframeReady(iframe);
+          targetDocument = iframe.contentWindow.document;
+          console.log(`✅ Navigated into iframe: ${frameSelector}`);
+        } catch (error) {
+          console.error(`❌ Cannot access iframe (cross-origin?):`, error);
+          return null;
+        }
+      }
+    }
+
     // If element is in shadow DOM, use shadow path to find it
     if (step.shadowPath) {
       const { findElementInShadow } = await import("../../utils/shadowDomHelper");
@@ -142,13 +166,13 @@ export class SessionPlayer {
       }
     }
 
-    // Try regular selector
-    let element = document.querySelector(step.selector);
+    // Try regular selector in target document
+    let element = targetDocument.querySelector(step.selector);
     
     if (!element && step.xpath) {
-      const result = document.evaluate(
+      const result = targetDocument.evaluate(
         step.xpath,
-        document,
+        targetDocument,
         null,
         XPathResult.FIRST_ORDERED_NODE_TYPE,
         null
@@ -156,7 +180,32 @@ export class SessionPlayer {
       element = result.singleNodeValue as Element;
     }
 
+    if (element) {
+      const framePath = step.framePath?.join(' > ') || 'main frame';
+      console.log(`✅ Found element in ${framePath}`);
+    }
+
     return element;
+  }
+
+  private async waitForIframeReady(iframe: HTMLIFrameElement): Promise<void> {
+    return new Promise((resolve, reject) => {
+      // If iframe is already loaded
+      if (iframe.contentDocument?.readyState === 'complete') {
+        resolve();
+        return;
+      }
+
+      // Wait for load event
+      const timeout = setTimeout(() => {
+        reject(new Error('Iframe load timeout'));
+      }, 5000);
+
+      iframe.addEventListener('load', () => {
+        clearTimeout(timeout);
+        resolve();
+      }, { once: true });
+    });
   }
 
   private highlightElement(element: Element) {

@@ -62,6 +62,35 @@ class RecordingManager {
             this.sessionPlayer.play(message.payload as StoredTestSession);
             sendResponse({ success: true });
             break;
+          case "TEST_SELECTOR":
+            // Test a custom selector and return match count
+            try {
+              const selector = message.payload.selector;
+              const elements = document.querySelectorAll(selector);
+              
+              // Highlight all matching elements temporarily
+              elements.forEach((el) => {
+                this.highlighter.show(el);
+              });
+              
+              // Auto-hide after 2 seconds
+              setTimeout(() => {
+                this.highlighter.hide();
+              }, 2000);
+              
+              sendResponse({ 
+                success: true, 
+                matchCount: elements.length,
+                error: null 
+              });
+            } catch (error: any) {
+              sendResponse({ 
+                success: false, 
+                matchCount: 0,
+                error: error.message 
+              });
+            }
+            break;
           case "PING":
             sendResponse({ status: "alive" });
             break;

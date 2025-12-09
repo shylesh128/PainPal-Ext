@@ -7,6 +7,7 @@ module.exports = {
   devtool: "cheap-module-source-map",
   entry: {
     popup: path.resolve("src/popup/index.tsx"),
+    editor: path.resolve("src/editor/index.tsx"),
     content: path.resolve("src/content/index.tsx"),
     background: path.resolve("src/background/index.ts"),
   },
@@ -36,6 +37,11 @@ module.exports = {
       template: path.resolve("src/popup/index.html"),
       filename: "popup.html",
       chunks: ["popup"],
+    }),
+    new HtmlWebpackPlugin({
+      template: path.resolve("src/editor/index.html"),
+      filename: "editor.html",
+      chunks: ["editor"],
     }),
     new CopyWebpackPlugin({
       patterns: [{ from: "public", to: "." }],
